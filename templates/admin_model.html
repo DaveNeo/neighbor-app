@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Model{% endblock %}
+{% block content %}
+<h2>Matching model</h2>
+<div class="card">
+  <h3>How it works</h3>
+  <p>Every like or pass is a training example. The model (logistic regression) learns which compatibility factors predict a like. Final score = rule-based score blended with the model's prediction. The model's share grows with data, up to 70%.</p>
+  <p><strong>{{ swipes }}</strong> swipes collected. Current model weight in scores: <strong>{{ blend }}%</strong>.</p>
+  <form method="post" action="{{ url_for('admin_train') }}">{{ csrf() }}<button class="btn" type="submit">Train model now</button></form>
+  <p class="hint">Needs {{ mt.MIN_SAMPLES }}+ swipes with at least {{ mt.MIN_PER_CLASS }} likes and {{ mt.MIN_PER_CLASS }} passes. Retrain whenever enough new swipes arrive.</p>
+</div>
+
+{% if model %}
+<div class="card">
+  <h3>Active model</h3>
+  <p>Trained {{ model.created_at }} UTC · {{ model.n_samples }} swipes ({{ model.n_liked }} likes) · AUC {{ '%.2f' % model.auc }} · accuracy {{ '%.0f' % (model.accuracy * 100) }}% (5-fold cross-validated)</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Factor</th><th>Starting rule weight</th><th>Learned weight</th></tr></thead>
+    <tbody>{% for label, rule, learned in weights %}
+      <tr><td>{{ label }}</td><td>{{ rule }}</td><td>{{ '%+.2f' % learned }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <p class="hint">Positive learned weight means the factor makes a like more likely. Conflicts show negative rule weights (point penalties).</p>
+</div>
+{% endif %}
+
+{% if runs %}
+<div class="card">
+  <h3>Training history</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Run</th><th>When (UTC)</th><th>Swipes</th><th>AUC</th><th>Accuracy</th></tr></thead>
+    <tbody>{% for r in runs %}
+      <tr><td>#{{ r.id }}</td><td>{{ r.created_at }}</td><td>{{ r.n_samples }}</td><td>{{ '%.2f' % r.auc }}</td><td>{{ '%.0f' % (r.accuracy * 100) }}%</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Demo data</h3>
+  <p>Generate fake users and swipes to try the app or bootstrap training before real users arrive. Demo users can't log in and are labeled "Demo". Remove them before launch.</p>
+  <form method="post" action="{{ url_for('admin_seed') }}" class="cols">
+    {{ csrf() }}
+    <div><label for="city">City</label><input id="city" name="city" value="Halifax" maxlength="60" required></div>
+    <div><label for="count">How many users</label><input id="count" name="count" type="number" min="10" max="200" value="60" required></div>
+    <div class="end"><button class="btn" type="submit">Generate demo data</button></div>
+  </form>
+  <form method="post" action="{{ url_for('admin_clear_demo') }}">{{ csrf() }}<button class="btn danger" type="submit">Remove all demo data</button></form>
+</div>
+{% endblock %}

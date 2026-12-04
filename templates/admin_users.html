@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h2>Users</h2>
+<form method="get" class="searchbar">
+  <input name="q" value="{{ q }}" placeholder="Search name or email" maxlength="80">
+  <button class="btn small" type="submit">Search</button>
+</form>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Profile</th><th>Swipes</th><th>Joined</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.id }}</td>
+      <td>{{ u.name }}</td>
+      <td>{{ u.email }}</td>
+      <td>
+        {% if u.is_admin %}<span class="tag">Admin</span>{% endif %}
+        {% if u.is_demo %}<span class="tag demo">Demo</span>{% endif %}
+        {% if not u.is_active %}<span class="tag bad">Suspended</span>{% else %}<span class="tag">Active</span>{% endif %}
+      </td>
+      <td>{{ 'Yes' if u.has_profile else 'No' }}</td>
+      <td>{{ u.swipe_count }}</td>
+      <td>{{ u.created_at }}</td>
+      <td class="actions-cell">
+        {% if u.id != g.user['id'] %}
+          {% for act, text in [('toggle-active', 'Activate' if not u.is_active else 'Suspend'), ('toggle-admin', 'Remove admin' if u.is_admin else 'Make admin'), ('delete', 'Delete')] %}
+            <form method="post" action="{{ url_for('admin_user_action', uid=u.id, action=act) }}" class="inline">
+              {{ csrf() }}<button class="btn small {{ 'danger' if act == 'delete' else 'ghost' }}" type="submit">{{ text }}</button>
+            </form>
+          {% endfor %}
+        {% else %}<span class="hint">You</span>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="center">No users found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Find roommates you'll actually get along with</h1>
+  <p class="lead">Tell us how you live: cleanliness, sleep schedule, pets, smoking, budget. Neighbor scores your compatibility with everyone nearby and learns from every like and pass.</p>
+  <p><a class="btn" href="{{ url_for('signup') }}">Create your profile</a> <a class="btn ghost" href="{{ url_for('login') }}">Log in</a></p>
+</section>
+<section class="grid3">
+  <div class="card"><h3>1. Describe your lifestyle</h3><p>A short questionnaire covers housing, budget, pets, smoking, drinking and daily habits.</p></div>
+  <div class="card"><h3>2. See your compatibility</h3><p>Every person gets a compatibility score with clear reasons, so you know why you match.</p></div>
+  <div class="card"><h3>3. Like or pass</h3><p>When you both like each other it's a match. Your choices also train the model to rank better.</p></div>
+</section>
+{% endblock %}

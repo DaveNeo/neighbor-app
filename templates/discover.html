@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Discover{% endblock %}
+{% block content %}
+{% if cand %}
+  <div class="card swipe-card">
+    {% with c = cand %}{% include "_person.html" %}{% endwith %}
+    {% if cand.strengths %}
+      <h4>Why you might get along</h4>
+      <ul class="good">{% for s in cand.strengths %}<li>{{ s }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if cand.warnings %}
+      <h4>Heads up</h4>
+      <ul class="warn">{% for w in cand.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="post" action="{{ url_for('swipe') }}" class="actions">
+      {{ csrf() }}
+      <input type="hidden" name="to_user" value="{{ cand.user_id }}">
+      <button class="btn ghost big" name="action" value="pass" type="submit">Pass</button>
+      <button class="btn big" name="action" value="like" type="submit">Like</button>
+    </form>
+  </div>
+  <p class="hint center">{{ remaining }} more {{ 'person' if remaining == 1 else 'people' }} after this one, best matches first.</p>
+{% else %}
+  <div class="card narrow center">
+    <h2>You're all caught up</h2>
+    <p>No new people in your city match your preferences right now. Check back soon, or widen your age and gender preferences in your <a href="{{ url_for('profile') }}">profile</a>.</p>
+    <p><a class="btn" href="{{ url_for('matches') }}">See your matches</a></p>
+  </div>
+{% endif %}
+{% endblock %}

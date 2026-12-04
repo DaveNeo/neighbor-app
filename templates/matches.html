@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Matches{% endblock %}
+{% block content %}
+<h2>Your matches</h2>
+{% if matches %}
+  <p class="hint">You both liked each other. Reach out and say hello.</p>
+  {% for c in matches %}
+    <div class="card">
+      {% include "_person.html" %}
+      {% if c.is_demo %}
+        <p class="hint">Demo profile, no contact details.</p>
+      {% else %}
+        <p><strong>Contact:</strong> <a href="mailto:{{ c.email }}">{{ c.email }}</a></p>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="card narrow center">
+    <p>No matches yet. Matches appear when you and someone else both like each other.</p>
+    <p><a class="btn" href="{{ url_for('discover') }}">Keep discovering</a></p>
+  </div>
+{% endif %}
+{% endblock %}

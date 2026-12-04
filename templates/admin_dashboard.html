@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h2>Admin dashboard</h2>
+<section class="grid3 stats">
+  <div class="card"><span class="num">{{ stats.users }}</span><span>Real users</span></div>
+  <div class="card"><span class="num">{{ stats.profiles }}</span><span>Completed profiles</span></div>
+  <div class="card"><span class="num">{{ stats.demo }}</span><span>Demo users</span></div>
+  <div class="card"><span class="num">{{ stats.swipes }}</span><span>Total swipes</span></div>
+  <div class="card"><span class="num">{{ stats.likes }}</span><span>Likes</span></div>
+  <div class="card"><span class="num">{{ stats.matches }}</span><span>Mutual matches</span></div>
+</section>
+<div class="card">
+  <h3>Matching model</h3>
+  {% if model %}
+    <p>Active model trained {{ model.created_at }} UTC on {{ model.n_samples }} swipes. Cross-validated AUC {{ '%.2f' % model.auc }}, accuracy {{ '%.0f' % (model.accuracy * 100) }}%.</p>
+  {% else %}
+    <p>No model trained yet. Matches use the rule-based compatibility score until you train one.</p>
+  {% endif %}
+  <p><a class="btn" href="{{ url_for('admin_model') }}">Open model page</a> <a class="btn ghost" href="{{ url_for('admin_users') }}">Manage users</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% from "_macros.html" import label_for %}
+<div class="person-head">
+  <h2>{{ c.name }}{% if c.is_demo %} <span class="tag demo">Demo</span>{% endif %}</h2>
+  <div class="score" aria-label="Compatibility {{ c.score }} percent">
+    <strong>{{ c.score }}%</strong><span>compatible</span>
+    <progress max="100" value="{{ c.score }}"></progress>
+  </div>
+</div>
+<p class="hint">{{ c.age }} · {{ label_for(mt.GENDERS, c.gender) }} · {{ c.city }}</p>
+{% if c.bio %}<p>{{ c.bio }}</p>{% endif %}
+<div class="tags">
+  <span class="tag">{{ label_for(mt.HOUSING, c.housing_type) }}</span>
+  <span class="tag">${{ c.budget }}/mo</span>
+  <span class="tag">{{ label_for(mt.SLEEP, c.sleep) }}</span>
+  <span class="tag">Cleanliness: {{ label_for(mt.CLEAN, c.cleanliness) }}</span>
+  <span class="tag">Drinks: {{ label_for(mt.DRINKING, c.drinking) }}</span>
+  <span class="tag">{{ 'Smoker' if c.smoker else 'Non-smoker' }}</span>
+  <span class="tag">{{ label_for(mt.PET_STATUS, c.pet_status) }}</span>
+</div>

@@ -1,0 +1,11 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro select(name, options, current) %}
+<select name="{{ name }}" id="{{ name }}">
+  {% for value, label in options %}
+  <option value="{{ value }}" {% if current|string == value|string %}selected{% endif %}>{{ label }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% macro label_for(options, value) %}{% for v, l in options %}{% if v|string == value|string %}{{ l }}{% endif %}{% endfor %}{% endmacro %}

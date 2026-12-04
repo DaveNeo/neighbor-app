@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, select %}
+{% block title %}Your profile{% endblock %}
+{% block content %}
+<h2>{{ 'Tell us about yourself' if is_new else 'Your profile' }}</h2>
+<p class="hint">Honest answers give better matches. Your email is only shared with people you match with.</p>
+<form method="post" class="card stack">
+  {{ csrf() }}
+
+  <fieldset>
+    <legend>About you</legend>
+    <div class="cols">
+      <div><label for="age">Age</label><input id="age" name="age" type="number" min="18" max="100" value="{{ p.age }}" required></div>
+      <div><label for="gender">Gender</label>{{ select('gender', mt.GENDERS, p.gender) }}</div>
+      <div><label for="city">City</label><input id="city" name="city" maxlength="60" value="{{ p.city }}" required></div>
+    </div>
+    <label for="bio">A few words about you <span class="hint">(optional, 500 max)</span></label>
+    <textarea id="bio" name="bio" rows="3" maxlength="500">{{ p.bio }}</textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>The place you want</legend>
+    <div class="cols">
+      <div><label for="housing_type">Type of place</label>{{ select('housing_type', mt.HOUSING, p.housing_type) }}</div>
+      <div><label for="budget">Monthly rent budget (your share)</label><input id="budget" name="budget" type="number" min="0" max="20000" step="10" value="{{ p.budget }}" required></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Lifestyle</legend>
+    <div class="cols">
+      <div><label for="pet_status">Pets</label>{{ select('pet_status', mt.PET_STATUS, p.pet_status) }}</div>
+      <div><label for="pets_ok">Okay living with a roommate's pets?</label>{{ select('pets_ok', mt.YESNO, p.pets_ok) }}</div>
+    </div>
+    <div class="cols">
+      <div><label for="smoker">Do you smoke?</label>{{ select('smoker', mt.YESNO, p.smoker) }}</div>
+      <div><label for="smoking_ok">Okay living with a smoker?</label>{{ select('smoking_ok', mt.YESNO, p.smoking_ok) }}</div>
+      <div><label for="drinking">How much do you drink?</label>{{ select('drinking', mt.DRINKING, p.drinking) }}</div>
+    </div>
+    <div class="cols">
+      <div><label for="cleanliness">Cleanliness</label>{{ select('cleanliness', mt.CLEAN, p.cleanliness) }}</div>
+      <div><label for="sleep">Sleep schedule</label>{{ select('sleep', mt.SLEEP, p.sleep) }}</div>
+    </div>
+    <div class="cols">
+      <div><label for="guests">Having guests over</label>{{ select('guests', mt.GUESTS, p.guests) }}</div>
+      <div><label for="noise">Noise level at home</label>{{ select('noise', mt.NOISE, p.noise) }}</div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Who you'd live with</legend>
+    <div class="cols">
+      <div><label for="pref_gender">Roommate gender</label>{{ select('pref_gender', mt.PREF_GENDERS, p.pref_gender) }}</div>
+      <div><label for="pref_age_min">Min age</label><input id="pref_age_min" name="pref_age_min" type="number" min="18" max="100" value="{{ p.pref_age_min }}" required></div>
+      <div><label for="pref_age_max">Max age</label><input id="pref_age_max" name="pref_age_max" type="number" min="18" max="100" value="{{ p.pref_age_max }}" required></div>
+    </div>
+  </fieldset>
+
+  <button class="btn" type="submit">Save profile</button>
+</form>
+
+{% if not is_new and not g.user['is_admin'] %}
+<form method="post" action="{{ url_for('delete_account') }}" class="card danger-zone">
+  {{ csrf() }}
+  <h3>Delete account</h3>
+  <p class="hint">Permanently removes your account, profile and swipe history.</p>
+  <button class="btn danger" type="submit">Delete my account</button>
+</form>
+{% endif %}
+{% endblock %}
